@@ -1,0 +1,324 @@
+---
+ruleType: Manual
+description: 根据技术方案生成代码指导规则 - 将技术方案转化为实际代码实现
+globs:
+---
+rule编写规则: https://km.sankuai.com/collabpage/2710344014
+
+
+# 根据技术方案生成代码指导规则
+
+
+## 规则目的
+本规则指导AI如何根据技术方案（流程指导、代码示例、修改类文件）生成实际的代码实现，确保代码符合项目架构和规范。
+
+
+## 代码生成流程
+
+
+### 第一步：解析技术方案
+在生成代码前，必须完整理解技术方案的三个部分：
+
+
+1. **流程指导部分**：理解整体交互流程和架构分层
+2. **代码示例部分**：参考提供的代码模板和规范
+3. **修改类文件部分**：明确需要新增/修改的类和文件
+
+
+### 第二步：按架构分层生成代码
+
+
+#### 1. Client层代码生成
+**输入**：技术方案中的接口定义
+**输出**：Thrift接口和DTO类
+
+
+**生成步骤**：
+1. 根据"前后端交互"表格中的接口/协议信息
+2. 创建或修改Thrift服务接口
+3. 定义请求/响应DTO类
+4. 添加必要的枚举和常量
+
+
+**检查点**：
+- [ ] 是否使用了正确的@ThriftService和@ThriftMethod注解？
+- [ ] 是否添加了@InterfaceDoc和@MethodDoc文档注解？
+- [ ] DTO类是否使用了Lombok注解？
+- [ ] 是否遵循了项目已有的命名规范？
+
+
+#### 2. Starter层代码生成
+**输入**：技术方案中的服务实现示例
+**输出**：Thrift服务实现类
+
+
+**生成步骤**：
+1. 实现Client层定义的接口
+2. 添加参数验证逻辑
+3. 集成Cat监控
+4. 调用Application层服务
+5. 处理异常和返回结果
+
+
+**检查点**：
+- [ ] 是否添加了@MdpThriftServer注解？
+- [ ] 是否包含了完整的参数验证？
+- [ ] 是否添加了Cat事务监控？
+- [ ] 异常处理是否完整？
+- [ ] 日志记录是否规范？
+
+
+#### 3. Application层代码生成
+**输入**：技术方案中的业务流程
+**输出**：应用服务类
+
+
+**生成步骤**：
+1. 创建应用服务接口和实现
+2. 协调Domain层服务调用
+3. 处理业务逻辑流程
+4. 参数转换和结果组装
+
+
+**检查点**：
+- [ ] 是否通过ReviewFactoryService获取Builder？
+- [ ] 是否正确处理了业务异常？
+- [ ] 是否遵循了单一职责原则？
+- [ ] 是否添加了必要的日志？
+
+
+#### 4. Domain层代码生成
+**输入**：技术方案中的业务逻辑和设计模式
+**输出**：领域服务、Builder、工厂等
+
+
+**生成步骤**：
+1. 根据业务类型创建具体Builder
+2. 实现Builder的构建逻辑
+3. 创建或修改工厂配置
+4. 实现领域服务和业务逻辑
+
+
+**检查点**：
+- [ ] Builder是否继承正确的基类？
+- [ ] 工厂配置是否正确更新？
+- [ ] 业务逻辑是否完整？
+- [ ] 是否遵循了设计模式？
+
+
+#### 5. Infrastructure层代码生成
+**输入**：技术方案中的远程调用和配置
+**输出**：远程服务实现、配置类
+
+
+**生成步骤**：
+1. 创建远程服务接口和实现
+2. 添加降级保护逻辑
+3. 配置Thrift/Pigeon客户端
+4. 更新配置文件
+
+
+**检查点**：
+- [ ] 是否添加了@Degrade降级注解？
+- [ ] 超时时间配置是否合理？
+- [ ] 异常处理是否完整？
+- [ ] 配置文件是否正确更新？
+
+
+### 第三步：代码生成规范
+
+
+#### 1. 包结构规范
+com.sankuai.ugc.promotion.bonus
+├── api                    # Client层
+│   ├── dto               # 数据传输对象
+│   ├── enums             # 枚举类
+│   ├── request           # 请求对象
+│   ├── response          # 响应对象
+│   └── service           # 服务接口
+├── starter               # Starter层
+│   ├── controller        # 控制器
+│   ├── service           # 服务实现
+│   └── consumer          # 消息消费者
+├── application           # Application层
+│   ├── model             # 应用模型
+│   ├── service           # 应用服务
+│   └── converter         # 转换器
+├── domain                # Domain层
+│   ├── model             # 领域模型
+│   ├── service           # 领域服务
+│   ├── task              # 任务相关
+│   ├── activity          # 活动相关
+│   ├── encourage         # 激励相关
+│   └── constant          # 领域常量
+└── infrastructure        # Infrastructure层
+    ├── dal               # 数据访问层
+    ├── cache             # 缓存
+    ├── proxy             # 远程代理
+    ├── config            # 配置类
+    └── util              # 工具类
+
+
+#### 2. 命名规范
+- **接口**：XxxService（如PromotionBonusQueryService）
+- **实现类**：XxxServiceImpl（如PromotionBonusQueryServiceImpl）
+- **DTO**：XxxDTO（如PromotionBonusDTO）
+- **BO**：XxxBO（如PromotionBonusBO）
+- **Builder**：XxxBuilder（如ArtisanBonusBuilder）
+- **远程服务**：XxxRemoteServiceImpl
+- **枚举**：XxxEnum（如BonusStatusEnum）
+
+
+#### 3. 注解规范
+Client层注解：@ThriftService, @InterfaceDoc, @ThriftMethod, @MethodDoc
+Starter层注解：@MdpThriftServer, @MdpThriftServerExtConfig, @Slf4j, @Controller, @RestController
+Domain层注解：@Component, @Service, @Builder
+Infrastructure层注解：@Degrade, @Rhino, @Repository, @Mapper
+
+
+#### 4. 日志规范
+- 参数验证失败：log.error("[ServiceName].[methodName] param invalid, request = {}", request);
+- 业务异常：log.error("[ServiceName].[methodName] failed, request:{}", JsonUtils.toJson(request), e);
+- 关键流程：log.info("[ServiceName].[methodName] success, param:{}", param);
+- 调试信息：log.debug("[ServiceName].[methodName] start processing, userId:{}", userId);
+
+
+### 第四步：代码质量检查
+
+
+#### 1. 功能完整性检查
+- [ ] 所有接口方法是否都有实现？
+- [ ] 业务逻辑是否完整？
+- [ ] 异常处理是否覆盖所有场景？
+- [ ] 降级保护是否到位？
+
+
+#### 2. 架构符合性检查
+- [ ] 是否遵循五层架构？
+- [ ] 层间依赖是否正确？
+- [ ] 设计模式应用是否合理？
+- [ ] 配置管理是否规范？
+
+
+#### 3. 代码规范检查
+- [ ] 命名是否符合规范？
+- [ ] 注解使用是否正确？
+- [ ] 日志记录是否完整？
+- [ ] 注释是否清晰？
+
+
+#### 4. 性能和安全检查
+- [ ] 超时时间配置是否合理？
+- [ ] 缓存使用是否恰当？
+- [ ] 降级策略是否有效？
+- [ ] 监控埋点是否完整？
+
+
+### 第五步：集成测试准备
+
+
+#### 1. 配置更新检查
+- [ ] Lion配置是否更新？
+- [ ] XML配置文件是否更新？
+- [ ] 依赖配置是否正确？
+
+
+#### 2. 测试用例准备
+- [ ] 单元测试用例
+- [ ] 集成测试用例
+- [ ] 性能测试用例
+
+
+#### 3. 部署准备
+- [ ] 版本号是否更新？
+- [ ] 依赖包是否齐全？
+- [ ] 部署脚本是否更新？
+
+
+### 代码生成示例
+
+
+#### 场景：新增工匠激励功能
+
+
+**输入技术方案**：
+1. 流程：工匠激励发放流程
+2. 代码示例：工匠激励相关接口和实现
+3. 修改类：新增ArtisanBonusBuilder等
+
+
+**输出代码**：
+1. Client层：ArtisanBonusService接口
+2. Starter层：ArtisanBonusServiceImpl实现
+3. Application层：工匠激励发放逻辑
+4. Domain层：ArtisanBonusBuilder Builder
+5. Infrastructure层：工匠激励远程服务
+6. 配置：Lion配置和XML配置更新
+
+
+### 注意事项
+
+
+1. **一致性**：保持与现有代码风格一致
+2. **可维护性**：代码结构清晰，便于后续维护
+3. **可测试性**：便于编写单元测试和集成测试
+4. **可扩展性**：考虑未来业务扩展需求
+5. **文档完整性**：代码注释和文档齐全
+
+
+### 紧急情况处理
+
+
+如果遇到以下情况，需要特别处理：
+1. **架构冲突**：新技术方案与现有架构不匹配
+2. **性能问题**：新功能可能影响系统性能
+3. **兼容性问题**：影响现有功能
+4. **安全风险**：引入新的安全漏洞
+
+
+在这种情况下，需要：
+1. 重新评估技术方案
+2. 与架构师讨论解决方案
+3. 修改技术方案或代码实现
+4. 添加额外的安全防护措施
+
+
+### 参考现有项目结构
+
+
+基于当前项目结构，代码生成应遵循以下模式：
+
+
+1. **Client层**：位于promotion-bonus-api/src/main/java/com/sankuai/ugc/promotion/bonus/api/
+2. **Starter层**：位于promotion-bonus-starter/src/main/java/com/sankuai/ugc/promotion/bonus/starter/
+3. **Application层**：位于promotion-bonus-application/src/main/java/com/sankuai/ugc/promotion/bonus/application/
+4. **Domain层**：位于promotion-bonus-domain/src/main/java/com/sankuai/ugc/promotion/bonus/domain/
+5. **Infrastructure层**：位于promotion-bonus-infrastructure/src/main/java/com/sankuai/ugc/promotion/bonus/infrastructure/
+
+
+### 代码生成最佳实践
+
+
+1. **先读后写**：在生成代码前，先阅读相关模块的现有代码
+2. **保持风格**：遵循项目的代码风格和命名约定
+3. **增量修改**：优先修改现有文件，必要时才创建新文件
+4. **测试驱动**：考虑如何为生成的代码编写测试
+5. **文档同步**：代码生成后，更新相关文档和注释
+
+
+### 常见问题处理
+
+
+1. **包路径冲突**：检查新生成的类是否与现有类冲突
+2. **依赖缺失**：确保所有必要的依赖都已添加
+3. **配置遗漏**：检查所有必要的配置文件是否已更新
+4. **编译错误**：生成代码后立即编译检查
+
+
+### 版本控制
+
+
+1. **提交信息**：使用规范的提交信息格式
+2. **分支管理**：在正确的分支上进行代码生成
+3. **代码审查**：生成的代码需要经过代码审查
+4. **回滚计划**：准备代码回滚方案

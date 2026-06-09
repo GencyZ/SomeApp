@@ -1,0 +1,389 @@
+---
+ruleType: Manual
+description: 文件修改清单规则 - 指导生成技术方案中的文件修改清单，明确列出所有需要新增、修改或删除的文件
+globs:
+---
+rule编写规则: [Rule编写规范](https://km.sankuai.com/collabpage/2710344014)
+
+
+# 文件修改清单规则
+
+
+## 规则目的
+
+
+本规则指导AI生成技术方案中的**文件修改清单**部分，基于PRD、项目代码和技术方案，系统化地识别和列出所有需要新增、修改或删除的文件。特别针对UGC评价激励系统（ugc-promotion-bonus）项目，结合其五层架构和设计模式特点，提供标准化的文件修改清单生成指导。
+
+
+## 影响分析方法
+
+
+### 1. 业务模块识别
+基于PRD需求，按以下维度识别影响范围：
+
+
+**业务功能维度**：
+- **评价激励模块**：评价相关的激励发放、查询、配置
+- **任务管理模块**：用户任务接收、完成、累计
+- **活动规则模块**：活动配置、规则匹配、激励计算
+- **用户画像模块**：用户特征识别、圈选条件匹配
+- **配置管理模块**：开关配置、阈值管理、实验分流
+
+
+**技术实现维度**：
+- **接口变更**：Thrift接口新增/修改
+- **业务逻辑变更**：核心算法、规则计算
+- **数据模型变更**：DTO/DO/PO新增/修改
+- **外部依赖变更**：远程服务调用、配置变更
+- **监控埋点变更**：CAT监控、业务日志
+
+
+### 2. 架构层级分析
+基于项目五层架构，分析需求影响的技术层级：
+
+
+**API层影响** (`promotion-bonus-api/`)：
+- 新增/修改Thrift接口定义
+- 新增/修改DTO数据传输对象
+- 新增/修改请求/响应参数
+- 新增/修改异常定义
+
+
+**Starter层影响** (`promotion-bonus-starter/`)：
+- 新增/修改Thrift服务实现
+- 新增/修改HTTP控制器
+- 新增/修改MQ消息监听器
+- 新增/修改AOP切面
+
+
+**Application层影响** (`promotion-bonus-application/`)：
+- 新增/修改应用服务
+- 新增/修改应用层模型
+- 新增/修改转换器
+- 新增/修改工具类
+
+
+**Domain层影响** (`promotion-bonus-domain/`)：
+- 新增/修改领域模型（DO）
+- 新增/修改领域服务
+- 新增/修改仓储接口
+- 新增/修改转换器
+- 新增/修改常量定义
+
+
+**Infrastructure层影响** (`promotion-bonus-infrastructure/`)：
+- 新增/修改数据访问层（DAO/Mapper）
+- 新增/修改缓存实现
+- 新增/修改远程服务代理
+- 新增/修改配置类
+- 新增/修改工具类
+
+
+## 文件定位规则
+
+
+### 1. 新增文件识别
+**识别条件**：
+- PRD中明确要求的新功能模块
+- 技术方案中设计的新组件
+- 现有架构无法满足的新需求
+- 需要解耦的复杂逻辑
+
+
+**路径规范**：
+```
+[模块名]/src/main/java/com/sankuai/ugc/promotion/bonus/[层级]/[子包]/[类名].java
+```
+
+
+**示例**：
+- `promotion-bonus-api/src/main/java/com/sankuai/ugc/promotion/bonus/api/dto/NewFeatureDTO.java`
+- `promotion-bonus-domain/src/main/java/com/sankuai/ugc/promotion/bonus/domain/service/newfeature/NewFeatureService.java`
+
+
+### 2. 修改文件识别
+**识别条件**：
+- 现有功能需要扩展
+- 业务逻辑需要优化
+- 接口需要兼容性升级
+- 性能需要优化
+
+
+**修改类型**：
+- **方法新增**：在现有类中添加新方法
+- **方法修改**：修改现有方法的实现逻辑
+- **字段新增**：在现有类中添加新字段
+- **接口扩展**：扩展现有接口定义
+
+
+### 3. 删除文件识别
+**识别条件**：
+- 功能下线或废弃
+- 架构重构需要移除
+- 代码优化需要清理
+- 重复代码需要合并
+
+
+## 分类标准
+
+
+### 1. 按业务模块分类
+| 模块类别 | 描述 | 典型文件 |
+|----------|------|----------|
+| **评价激励** | 评价相关的激励功能 | `EncourageServiceImpl`, `EncourageTipHelper` |
+| **任务管理** | 用户任务相关功能 | `TaskApplicationService`, `TaskDomainService` |
+| **活动规则** | 活动配置和规则匹配 | `ActivityDomainService`, `ActivityRuleDO` |
+| **用户画像** | 用户特征和圈选条件 | `PortraitRuleChecker`, `PortraitValue` |
+| **配置管理** | 开关和阈值配置 | `LionUtil`, `ShowEncourageConfig` |
+
+
+### 2. 按架构层级分类
+| 层级 | 职责 | 文件路径模式 |
+|------|------|--------------|
+| **API层** | 接口定义和DTO | `promotion-bonus-api/src/main/java/com/sankuai/ugc/promotion/bonus/api/` |
+| **Starter层** | 服务实现和控制器 | `promotion-bonus-starter/src/main/java/com/sankuai/ugc/promotion/bonus/starter/` |
+| **Application层** | 应用服务和流程编排 | `promotion-bonus-application/src/main/java/com/sankuai/ugc/promotion/bonus/application/` |
+| **Domain层** | 领域模型和业务逻辑 | `promotion-bonus-domain/src/main/java/com/sankuai/ugc/promotion/bonus/domain/` |
+| **Infrastructure层** | 基础设施和外部依赖 | `promotion-bonus-infrastructure/src/main/java/com/sankuai/ugc/promotion/bonus/infrastructure/` |
+
+
+### 3. 按文件类型分类
+| 文件类型 | 描述 | 示例 |
+|----------|------|------|
+| **接口类** | Thrift接口定义 | `ReviewEncourageService` |
+| **服务类** | 业务逻辑实现 | `EncourageServiceImpl` |
+| **模型类** | 数据模型定义 | `ActivityRuleDO`, `ReviewSimpleInfo` |
+| **转换器** | 对象转换逻辑 | `ActivityConverter`, `ActivityRuleConverter` |
+| **仓储类** | 数据访问接口 | `ActivityAdditionalRuleRepository` |
+| **配置类** | 配置管理 | `BeanConfig`, `ThreadPoolConfig` |
+| **工具类** | 通用工具方法 | `ReviewUtil`, `DateUtils` |
+
+
+## 依赖关系分析
+
+
+### 1. 调用关系分析
+**分析方法**：
+1. **接口调用链**：从API层开始，逐层分析调用关系
+2. **数据流分析**：跟踪DTO/DO/PO的数据流转路径
+3. **依赖注入**：分析Spring `@Resource` 和 `@Autowired` 注解
+
+
+**依赖类型**：
+- **强依赖**：必须存在的依赖，缺失会导致编译或运行时错误
+- **弱依赖**：可选依赖，可通过降级或默认值处理
+- **循环依赖**：需要避免的依赖关系
+
+
+### 2. 影响范围评估
+**评估维度**：
+- **直接影响**：直接调用的类和方法
+- **间接影响**：通过依赖链影响的类和方法
+- **数据影响**：数据库表结构变更
+- **配置影响**：Lion配置、环境配置变更
+
+
+## 优先级标记
+
+
+### 1. 优先级定义
+| 优先级 | 描述 | 标记 | 处理要求 |
+|--------|------|------|----------|
+| **P0** | 核心功能，必须优先完成 | 🔴 | 立即处理，影响主流程 |
+| **P1** | 重要功能，需要尽快完成 | 🟡 | 高优先级，影响用户体验 |
+| **P2** | 一般功能，按计划完成 | 🟢 | 正常优先级，功能完善 |
+| **P3** | 优化功能，可后续处理 | 🔵 | 低优先级，性能优化 |
+
+
+### 2. 优先级判断标准
+**P0条件**：
+- 影响主业务流程
+- 涉及线上问题修复
+- 阻塞其他功能开发
+- 安全或合规要求
+
+
+**P1条件**：
+- 核心功能扩展
+- 重要性能优化
+- 用户体验改进
+- 技术债务清理
+
+
+**P2条件**：
+- 功能完善
+- 代码优化
+- 监控增强
+- 文档补充
+
+
+**P3条件**：
+- 代码重构
+- 性能微调
+- 工具优化
+- 体验细节
+
+
+## 文件清单表格规范
+
+
+### 1. 新增文件表格
+| 模块 | 层级 | 类名 | 路径 | 职责描述 | 优先级 | 依赖文件 |
+|------|------|------|------|----------|--------|----------|
+| [业务模块] | [架构层级] | [ClassName] | [完整相对路径] | [类的核心职责] | [P0-P3] | [依赖的类文件] |
+| 评价激励 | API层 | NewFeatureDTO | `promotion-bonus-api/src/main/java/com/sankuai/ugc/promotion/bonus/api/dto/NewFeatureDTO.java` | 新功能数据传输对象 | P1 | ReviewSimpleInfo |
+
+
+### 2. 修改文件表格
+| 模块 | 层级 | 类名 | 路径 | 修改内容 | 影响范围 | 优先级 | 修改类型 |
+|------|------|------|------|----------|----------|--------|----------|
+| [业务模块] | [架构层级] | [ClassName] | [完整相对路径] | [具体修改描述] | [影响范围说明] | [P0-P3] | [新增/修改/删除] |
+| 活动规则 | Domain层 | ActivityRuleDO | `promotion-bonus-domain/src/main/java/com/sankuai/ugc/promotion/bonus/domain/model/activity/ActivityRuleDO.java` | 新增calculateNewFeature()方法 | 所有活动规则计算 | P1 | 新增方法 |
+
+
+### 3. 删除文件表格
+| 模块 | 层级 | 类名 | 路径 | 删除原因 | 替代方案 | 优先级 | 影响范围 |
+|------|------|------|------|----------|----------|--------|----------|
+| [业务模块] | [架构层级] | [ClassName] | [完整相对路径] | [删除原因说明] | [替代方案描述] | [P0-P3] | [影响范围说明] |
+| 工具类 | Infrastructure层 | DeprecatedUtil | `promotion-bonus-infrastructure/src/main/java/com/sankuai/ugc/promotion/bonus/infrastructure/util/DeprecatedUtil.java` | 功能已由新工具类替代 | 使用NewUtil类替代 | P3 | 无直接影响 |
+
+
+### 4. 配置变更表格
+| 模块 | 配置类型 | 配置项 | 路径/位置 | 修改内容 | 影响范围 | 优先级 |
+|------|----------|--------|-----------|----------|----------|--------|
+| [业务模块] | [Lion/DB/XML] | [配置项名称] | [配置路径] | [配置变更描述] | [影响范围说明] | [P0-P3] |
+| 活动规则 | Lion配置 | activity.new.feature.switch | Lion配置中心 | 新增新功能开关配置 | 新功能灰度发布 | P1 |
+
+
+## 针对UGC评价激励系统的特殊要求
+
+
+### 1. 必须包含的文件类型
+**核心业务文件**：
+- Thrift接口定义文件（API层）
+- 服务实现文件（Starter层）
+- 领域模型文件（Domain层）
+- 仓储实现文件（Infrastructure层）
+
+
+**设计模式相关文件**：
+- 工厂类：`ReviewFactoryService`
+- Builder类：具体业务的Builder实现
+- Helper类：`AbstractModelEncourageTipHelper`及子类
+- 策略类：具体业务策略实现
+
+
+**配置相关文件**：
+- Lion配置类：`LionUtil`及相关配置
+- Spring配置类：`BeanConfig`, `ThreadPoolConfig`
+- 常量定义：`RhinoKey`, `CatConstant`
+
+
+### 2. 设计模式识别
+**工厂模式识别**：
+- 类名包含`Factory`或`Builder`
+- 方法名包含`getXXX`或`createXXX`
+- 返回接口类型的具体实现
+
+
+**策略模式识别**：
+- 抽象类+多个具体实现类
+- 根据参数选择不同实现
+- 类名包含`Strategy`或`Helper`
+
+
+**模板方法模式识别**：
+- 抽象类定义算法骨架
+- 具体子类实现特定步骤
+- 类名包含`Abstract`或`Base`
+
+
+### 3. 监控和日志要求
+**必须包含的监控文件**：
+- CAT监控埋点：`Cat.logEvent()`调用位置
+- 业务日志记录：`log.error()`/`log.info()`调用位置
+- 性能监控：耗时统计代码位置
+
+
+## 输出检查清单
+
+
+### 1. 完整性检查
+- [ ] 是否覆盖PRD所有功能点？
+- [ ] 是否包含所有架构层级？
+- [ ] 是否识别了所有设计模式？
+- [ ] 是否包含了配置变更？
+- [ ] 是否考虑了依赖关系？
+
+
+### 2. 准确性检查
+- [ ] 文件路径是否准确？
+- [ ] 类名是否正确？
+- [ ] 职责描述是否清晰？
+- [ ] 修改内容是否具体？
+- [ ] 优先级是否合理？
+
+
+### 3. 可执行性检查
+- [ ] 修改清单是否可指导开发？
+- [ ] 依赖关系是否明确？
+- [ ] 影响范围是否清晰？
+- [ ] 优先级是否便于排期？
+- [ ] 风险点是否识别？
+
+
+### 4. 质量检查
+- [ ] 是否符合项目规范？
+- [ ] 是否考虑了扩展性？
+- [ ] 是否避免了循环依赖？
+- [ ] 是否包含了降级方案？
+- [ ] 是否考虑了性能影响？
+
+
+## 示例应用
+
+
+### 场景：新增手艺人额外激励功能
+基于PRD需求分析：
+
+
+**影响分析**：
+1. **业务模块**：评价激励模块、活动规则模块
+2. **架构层级**：API层、Domain层、Infrastructure层
+3. **设计模式**：策略模式（不同激励类型）、工厂模式（激励类型选择）
+
+
+**文件清单**：
+
+
+#### 新增文件
+| 模块 | 层级 | 类名 | 路径 | 职责描述 | 优先级 | 依赖文件 |
+|------|------|------|------|----------|--------|----------|
+| 评价激励 | API层 | ArtisanEncourageDTO | `promotion-bonus-api/src/main/java/com/sankuai/ugc/promotion/bonus/api/dto/ArtisanEncourageDTO.java` | 手艺人激励数据传输对象 | P1 | ReviewSimpleInfo |
+| 活动规则 | Domain层 | ArtisanEncourageService | `promotion-bonus-domain/src/main/java/com/sankuai/ugc/promotion/bonus/domain/service/encourage/ArtisanEncourageService.java` | 手艺人激励领域服务 | P0 | AbstractEncourageDomainService |
+| 基础设施 | Infrastructure层 | ArtisanProxy | `promotion-bonus-infrastructure/src/main/java/com/sankuai/ugc/promotion/bonus/infrastructure/proxy/artisan/ArtisanProxy.java` | 手艺人信息远程服务代理 | P1 | SinaiProxy |
+
+
+#### 修改文件
+| 模块 | 层级 | 类名 | 路径 | 修改内容 | 影响范围 | 优先级 | 修改类型 |
+|------|------|------|------|----------|----------|--------|----------|
+| 活动规则 | Domain层 | ActivityRuleDO | `promotion-bonus-domain/src/main/java/com/sankuai/ugc/promotion/bonus/domain/model/activity/ActivityRuleDO.java` | 新增isArtisanEligible()方法 | 所有活动规则匹配 | P1 | 新增方法 |
+| 评价激励 | Domain层 | EncourageDomainService | `promotion-bonus-domain/src/main/java/com/sankuai/ugc/promotion/bonus/domain/service/encourage/EncourageDomainService.java` | 新增checkArtisanEncourage()方法 | 激励发放逻辑 | P0 | 新增方法 |
+
+
+#### 配置变更
+| 模块 | 配置类型 | 配置项 | 路径/位置 | 修改内容 | 影响范围 | 优先级 |
+|------|----------|--------|-----------|----------|----------|--------|
+| 活动规则 | Lion配置 | artisan.encourage.switch | Lion配置中心 | 新增手艺人激励开关 | 手艺人激励功能灰度 | P1 |
+| 活动规则 | Lion配置 | artisan.encourage.amount | Lion配置中心 | 新增手艺人激励额度配置 | 激励发放金额控制 | P1 |
+
+
+---
+**规则版本**: v1.0
+**创建时间**: 2026-03-06
+**适用项目**: ugc-promotion-bonus（UGC评价激励系统）
+**更新说明**: 首次创建，基于项目五层架构和设计模式特点
+**参考文档**:
+1. 项目代码: ugc-promotion-bonus 代码库
+2. 技术方案流程指导规则: `.catpaw/rules/技术方案流程指导规则.md`
+3. 代码示例生成规则: `.catpaw/rules/代码示例生成规则.md`

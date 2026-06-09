@@ -1,0 +1,767 @@
+---
+ruleType: Manual
+description: 代码示例生成规则 - 生成核心代码示例指导AI快速输出核心代码
+globs:
+---
+rule编写规则: [Rule编写规范](https://km.sankuai.com/collabpage/2710344014)
+
+
+# 代码示例生成规则
+
+
+## 规则目的
+本规则指导AI生成技术方案中的**核心代码示例**部分，提供具体、可执行的代码示例，帮助开发者理解实现要点。特别针对UGC评价激励系统（ugc-promotion-bonus）项目，结合其五层架构和设计模式特点，提供标准化的代码示例生成指导。
+
+
+## 代码定位指南
+
+
+### 1. 识别核心修改/新增文件
+基于项目五层架构，按以下路径定位：
+
+
+**API层** (`promotion-bonus-api/src/main/java/com/sankuai/ugc/promotion/bonus/api/`)
+- `dto/` - 数据传输对象
+- `enums/` - 枚举定义
+- `request/` - 请求参数
+- `response/` - 响应参数
+- `service/` - Thrift接口定义
+- `exception/` - Thrift异常定义
+
+
+**Starter层** (`promotion-bonus-starter/src/main/java/com/sankuai/ugc/promotion/bonus/starter/`)
+- `service/` - Thrift服务实现
+- `consumer/` - MQ消息监听器
+- `controller/` - HTTP控制器
+- `aspect/` - AOP切面
+
+
+**Application层** (`promotion-bonus-application/src/main/java/com/sankuai/ugc/promotion/bonus/application/`)
+- `service/` - 应用服务
+- `model/` - 应用层模型
+- `converter/` - 应用层转换器
+- `helper/` - 应用层工具类
+
+
+**Domain层** (`promotion-bonus-domain/src/main/java/com/sankuai/ugc/promotion/bonus/domain/`)
+- `model/` - 领域模型
+- `service/` - 领域服务
+- `repository/` - 仓储接口（如`repository/activity/`）
+- `converter/` - 领域转换器
+- `constant/` - 领域常量
+- `utils/` - 领域工具类
+
+
+**Infrastructure层** (`promotion-bonus-infrastructure/src/main/java/com/sankuai/ugc/promotion/bonus/infrastructure/`)
+- `dal/` - 数据访问层
+- `cache/` - 缓存实现
+- `proxy/` - 远程服务代理
+- `config/` - Spring配置类（如`config/BeanConfig.java`）
+- `enums/` - 基础设施枚举
+- `util/` - 基础设施工具类
+
+
+### 2. 示例范围优先级
+按以下优先级生成代码示例：
+
+
+**第一优先级（必须包含）**
+1. **核心业务逻辑代码** - 新增/修改的业务方法
+2. **核心接口/方法签名** - 新增的Thrift接口或内部接口
+3. **重要数据模型** - 新增的DTO、BO、DO、PO
+4. **关键配置项** - 新增的Lion配置、数据库表结构
+
+
+**第二优先级（建议包含）**
+1. **转换器代码** - DTO/BO/DO之间的转换逻辑
+2. **仓储实现** - 数据库访问和缓存逻辑
+3. **远程服务调用** - 外部依赖的调用封装
+4. **异常处理** - 自定义异常和错误码
+
+
+**第三优先级（可选包含）**
+1. **工具类方法** - 通用工具方法
+2. **测试代码** - 单元测试示例
+3. **配置类** - Spring配置类
+
+
+## 代码风格规范
+
+
+### 1. 命名约定
+- **类名**：大驼峰，如 `ActivityAdditionalRuleDO`
+- **方法名**：小驼峰，如 `calculateOverallPointValue()`
+- **变量名**：小驼峰，如 `additionalRuleIdList`
+- **常量名**：全大写+下划线，如 `ADDITIONAL_RULE_ID_LIST`
+- **包名**：全小写，如 `com.sankuai.ugc.promotion.bonus.domain.model.activity`
+
+
+### 2. 注解使用规范
+- **Thrift接口**：`@ThriftService`, `@ThriftMethod`, `@InterfaceDoc`, `@MethodDoc`
+- **Spring注解**：`@Service`, `@Repository`, `@Component`, `@Resource`
+- **Lombok注解**：`@Data`, `@Builder`, `@AllArgsConstructor`, `@NoArgsConstructor`
+- **监控注解**：`@Logable`（自定义AOP注解）
+- **熔断降级**：`@Rhino`, `@Degrade`, `@RhinoConfiguration`
+- **Thrift服务**：`@MdpThriftServer`, `@MdpThriftServerExtConfig`
+
+
+### 3. 代码格式要求
+- **缩进**：4个空格
+- **行宽**：不超过120字符
+- **空行**：方法之间空一行，逻辑块之间空一行
+- **大括号**：K&R风格（左大括号不换行）
+- **import顺序**：静态import → Java包 → 第三方包 → 项目包 → Lombok注解
+
+
+### 4. 异常处理规范
+- **业务异常**：使用自定义异常 `ParamException`, `BusinessException`
+- **Thrift异常**：使用 `BonusTException`
+- **异常捕获**：明确捕获具体异常类型，避免 `catch (Exception e)`
+- **异常日志**：使用 `log.error()` 记录完整上下文信息
+
+
+## 注释说明规范
+
+
+### 1. 类级别注释
+```java
+/**
+ * 活动额外规则领域对象
+ *
+ * @author wangyuhui07
+ * @date 2026/1/22
+ */
+@Data
+public class ActivityAdditionalRuleDO implements Serializable {
+    // ...
+}
+```
+
+
+### 2. 方法级别注释
+```java
+/**
+ * 计算活动规则下的总激励发放量
+ *
+ * 实现逻辑：
+ * 1. 如果没有额外规则，直接返回基础规则额度
+ * 2. 如果有额外规则，取各condition下最高优先级的规则
+ * 3. 累加基础规则额度和额外规则额度
+ *
+ * @return 总激励发放量
+ */
+public int calculateOverallPointValue() {
+    // ...
+}
+```
+
+
+### 3. 关键逻辑注释
+```java
+// 按优先级降序对规则进行排序，其次按更新时间降序排列
+List<ActivityAdditionalRuleDO> sortedAdditionalRuleList = effectiveAdditionalRuleList.stream()
+        .filter(item -> Objects.nonNull(item)
+                && Objects.nonNull(item.getPriority()) && Objects.nonNull(item.getModifyTimeStamp()))
+        .sorted(Comparator.comparing(ActivityAdditionalRuleDO::getPriority).reversed()
+                .thenComparing(ActivityAdditionalRuleDO::getModifyTimeStamp, Comparator.reverseOrder()))
+        .collect(Collectors.toList());
+```
+
+
+### 4. 复杂算法注释
+```java
+// 取各condition下最高优先级的活动额外激励规则
+Set<String> additionalRuleExpressionSet = new HashSet<>();
+List<ActivityAdditionalRuleDO> highPriorityAdditionalRuleList = new ArrayList<>();
+for (ActivityAdditionalRuleDO activityAdditionalRuleDO : sortedAdditionalRuleList) {
+    // 规则条件为空或规则条件已存在，则跳过
+    String additionalRuleCondition = activityAdditionalRuleDO.getReviewExpressionCondition();
+    if (StringUtils.isBlank(additionalRuleCondition)
+            || additionalRuleExpressionSet.contains(additionalRuleCondition)) {
+        continue;
+    }
+
+
+    highPriorityAdditionalRuleList.add(activityAdditionalRuleDO);
+    additionalRuleExpressionSet.add(additionalRuleCondition);
+}
+```
+
+
+## 完整性要求
+
+
+### 1. 代码示例必须包含的要素
+- **完整包路径**：`package com.sankuai.ugc.promotion.bonus.domain.model.activity;`
+- **必要的import**：所有用到的类都需要import
+- **类定义**：完整的类签名，包括注解
+- **核心方法**：完整的方法实现，包括参数、返回值、异常声明
+- **关键字段**：重要的成员变量定义
+- **构造方法**：必要的构造方法或Builder模式
+
+
+### 2. 技术方案核心实现路径示例
+
+
+#### 示例1：新增额外规则支持
+**实现路径**：
+```
+1. 数据库表设计 (activity_additional_rule)
+2. PO对象定义 (ActivityAdditionalRulePO)
+3. DO对象定义 (ActivityAdditionalRuleDO)
+4. 仓储接口定义 (ActivityAdditionalRuleRepository)
+5. 仓储实现 (ActivityAdditionalRuleRepositoryImpl)
+6. 领域服务集成 (ActivityDomainService)
+7. 规则匹配逻辑 (ActivityRuleDO.calculateOverallPointValue())
+8. 应用层调用 (TaskApplicationService)
+9. API层透传 (ReviewSimpleInfo增加referencePicCount字段)
+```
+
+
+#### 示例2：POI类目圈选条件
+**实现路径**：
+```
+1. 枚举扩展 (PortraitTypeEnum增加POI_CATEGORY)
+2. 圈选条件解析 (PortraitValue增加categoryLevel/categoryIdSet)
+3. 门店信息查询 (SinaiProxy查询typeHierarchy)
+4. 类目匹配逻辑 (ActivityRuleMatcher匹配POI类目)
+5. 缓存优化 (门店信息本地缓存)
+6. 异常处理 (查询失败降级)
+```
+
+
+## 代码示例模板
+
+
+### 模板1：Thrift接口定义
+```java
+@InterfaceDoc(
+    type = InterfaceDoc.InterfaceType.THRIFT_ANNOTATION,
+    displayName = "[服务名称]",
+    description = "[服务描述]",
+    scenarios = "[使用场景]"
+)
+@ThriftService
+public interface [ServiceName]Service {
+
+
+    @MethodDoc(
+        displayName = "[方法名称]",
+        description = "[方法描述]",
+        parameters = {
+            @ParamDoc(description = "[参数描述]")
+        }
+    )
+    @ThriftMethod
+    [ReturnType] [methodName]([RequestType] request) throws BonusTException, TException;
+}
+```
+
+
+### 模板2：Thrift服务实现
+```java
+@Logable
+@Service
+@MdpThriftServer
+@MdpThriftServerExtConfig(enableAuthHandler = true)
+public class [ServiceName]ServiceImpl implements [ServiceName]Service {
+
+
+    @Resource
+    private [ApplicationService] [applicationService];
+
+
+    @Override
+    public [ReturnType] [methodName]([RequestType] request) throws BonusTException, TException {
+        // 1. 参数验证
+        if (!Validations.paramCheck(request)) {
+            Cat.logEvent("[metricName]", "paramCheckFailed");
+            log.error("[ServiceName].[methodName] param invalid, request = {}", request);
+            return [错误返回];
+        }
+
+
+        // 2. Cat监控
+        Transaction t = Cat.newTransaction("[transactionName]", "[metricName]");
+        try {
+            // 3. 参数转换
+            [QueryParam] param = [Converter].convert2[QueryParam](request);
+
+
+            // 4. 调用应用服务
+            [Result] result = [applicationService].[methodName](param);
+
+
+            // 5. 结果转换
+            t.setStatus(Transaction.SUCCESS);
+            return [DataConverter].INSTANCE.convert[ReturnType](result);
+        } catch (ParamException e) {
+            log.error("[ServiceName].[methodName] param invalid，request:{}", JsonUtils.toJson(request), e);
+            t.setStatus(e);
+            return [参数错误返回];
+        } catch (Exception e) {
+            log.error("[ServiceName].[methodName] failed，request:{}", JsonUtils.toJson(request), e);
+            t.setStatus(e);
+            return [服务器错误返回];
+        } finally {
+            t.complete();
+        }
+    }
+}
+```
+
+
+### 模板3：领域模型（DO）
+```java
+/**
+ * [类描述]
+ *
+ * @author [作者]
+ * @date [日期]
+ */
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class [ModelName]DO implements Serializable {
+
+
+    /**
+     * [字段描述]
+     */
+    private [FieldType] [fieldName];
+
+
+    /**
+     * [业务方法描述]
+     *
+     * @return [返回值描述]
+     */
+    public [ReturnType] [businessMethodName]() {
+        // 业务逻辑实现
+        if ([条件判断]) {
+            Cat.logEvent("[metricName]", "[metricValue]");
+            return [返回值];
+        }
+
+
+        // 核心计算逻辑
+        [计算结果] = [计算过程];
+
+
+        if ([结果验证]) {
+            Cat.logEvent("[metricName]", "[metricValue]");
+        }
+
+
+        return [计算结果];
+    }
+}
+```
+
+
+### 模板4：仓储接口和实现
+```java
+// 仓储接口
+public interface [RepositoryName]Repository {
+
+
+    /**
+     * [方法描述]
+     *
+     * @param [参数名] [参数描述]
+     * @return [返回值描述]
+     */
+    List<[ModelName]DO> [methodName](List<[IdType]> [idList]);
+}
+
+
+// 仓储实现
+@Repository
+public class [RepositoryName]RepositoryImpl implements [RepositoryName]Repository {
+
+
+    @Resource
+    private [MapperName]Mapper [mapperName]Mapper;
+
+
+    @Override
+    public List<[ModelName]DO> [methodName](List<[IdType]> [idList]) {
+        if (CollectionUtils.isEmpty(idList)) {
+            return Collections.emptyList();
+        }
+
+
+        // 构建查询条件
+        [ExampleName] example = new [ExampleName]();
+        example.createCriteria()
+            .and[FieldName]In(idList)
+            .and[StatusField]EqualTo([StatusEnum].NORMAL.getCode());
+
+
+        // 执行查询
+        List<[POType]> poList = [mapperName]Mapper.selectByExample(example);
+
+
+        // 转换结果
+        return [Converter].convert2DOList(poList);
+    }
+}
+```
+
+
+### 模板5：转换器
+```java
+/**
+ * [转换器描述]
+ */
+public class [ConverterName] {
+
+
+    public static List<[TargetType]> convert2[TargetType]List(List<[SourceType]> sourceList) {
+        if (CollectionUtils.isEmpty(sourceList)) {
+            return Collections.emptyList();
+        }
+
+
+        return sourceList.stream()
+            .map([ConverterName]::convert2[TargetType])
+            .filter(Objects::nonNull)
+            .collect(Collectors.toList());
+    }
+
+
+    public static [TargetType] convert2[TargetType]([SourceType] source) {
+        if (Objects.isNull(source)) {
+            return null;
+        }
+
+
+        return [TargetType].builder()
+            .field1(source.getField1())
+            .field2(source.getField2())
+            // ... 更多字段映射
+            .build();
+    }
+}
+```
+
+
+### 模板6：远程服务代理（带熔断降级）
+```java
+@Slf4j
+@Service
+@Rhino
+public class [RemoteServiceName]Impl implements [RemoteServiceName] {
+
+
+    @Resource
+    private [ThriftService] [thriftService];
+
+
+    @Override
+    @Degrade(rhinoKey = "[降级Key]", fallbackMethod = "[fallbackMethod]", degradeOnException = true)
+    public [Response] [methodName]([Request] request) {
+        try {
+            if (Objects.isNull(request)) {
+                return null;
+            }
+
+
+            [ThriftResponse] response = [thriftService].[methodName](request);
+
+
+            if (Objects.isNull(response) || CollectionUtils.isEmpty(response.getData())) {
+                return [Response].builder().build();
+            }
+
+
+            return convertResponse(response);
+        } catch (TException e) {
+            log.error("[RemoteServiceName].[methodName] failed，request:{}", request, e);
+        }
+        return null;
+    }
+
+
+    public [Response] [fallbackMethod]([Request] request) {
+        // 降级逻辑：返回空数据或默认值
+        return [Response].builder().build();
+    }
+}
+```
+
+
+## 针对UGC评价激励系统的特殊要求
+
+
+### 1. 必须包含的代码示例类型
+- **Thrift接口定义**：参考 `ReviewEncourageService`
+- **服务实现**：参考 `EncourageServiceImpl`
+- **应用服务**：参考 `TaskApplicationService`
+- **领域模型**：参考 `ActivityRuleDO`
+- **仓储实现**：参考 `ActivityAdditionalRuleRepositoryImpl`
+- **转换器**：参考 `ActivityRuleConverter`
+- **远程服务**：参考 `SinaiProxy`
+
+
+### 2. 设计模式应用示例
+- **策略模式**：`AbstractModelEncourageTipHelper` + 具体实现类
+- **模板方法模式**：`AbstractModelEncourageTipHelper.getEncourageTipDOList()`
+- **工厂模式**：`ReviewFactoryService.getTypeBuilder()`
+- **Builder模式**：Lombok `@Builder` 注解
+- **观察者模式**：`MTReviewEncourageListener` 监听MQ消息
+
+
+### 3. 监控和日志要求
+- **CAT监控**：关键路径必须添加 `Cat.logEvent()` 和 `Cat.newTransaction()`
+- **业务日志**：使用 `log.error()` 记录错误，`log.info()` 记录关键业务事件
+- **性能监控**：异步操作、远程调用需要监控耗时
+- **异常监控**：所有异常都需要记录完整上下文
+
+
+### 4. 配置管理要求
+- **Lion配置**：开关、阈值等配置统一管理在Lion中
+- **环境配置**：不同环境（test/prod）使用不同的配置
+- **动态配置**：支持运行时配置变更
+- **配置降级**：配置获取失败时使用默认值
+
+
+## 输出检查清单
+
+
+### 代码完整性检查
+- [ ] 是否提供了完整的包路径？
+- [ ] 是否包含了必要的import语句？
+- [ ] 是否包含了类级别的注解？
+- [ ] 是否包含了核心方法的完整实现？
+- [ ] 是否包含了关键字段的定义？
+- [ ] 是否包含了必要的构造方法？
+
+
+### 代码质量检查
+- [ ] 命名是否符合项目规范？
+- [ ] 注释是否清晰完整？
+- [ ] 异常处理是否完善？
+- [ ] 日志记录是否完整？
+- [ ] 监控埋点是否添加？
+- [ ] 代码格式是否规范？
+
+
+### 业务逻辑检查
+- [ ] 是否体现了技术方案的核心实现？
+- [ ] 是否包含了关键的业务算法？
+- [ ] 是否考虑了边界条件？
+- [ ] 是否包含了错误处理逻辑？
+- [ ] 是否包含了降级方案？
+- [ ] 是否考虑了性能优化？
+
+
+### 架构规范检查
+- [ ] 是否符合五层架构职责划分？
+- [ ] 是否使用了合适的设计模式？
+- [ ] 是否遵循了依赖注入原则？
+- [ ] 是否避免了循环依赖？
+- [ ] 是否考虑了扩展性？
+
+
+## 常见场景代码示例
+
+
+### 场景1：新增额外规则支持
+```java
+// API层DTO扩展
+@Data
+public class ReviewSimpleInfo {
+    // ... 原有字段
+    @FieldDoc(description = "评价款式图图片数量")
+    private int referencePicCount;
+}
+
+
+// Domain层DO扩展
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ActivityRuleDO implements Serializable {
+    // ... 原有字段
+
+
+    /**
+     * 额外激励规则配置
+     */
+    private ActivityAdditionalRuleConfig additionalRuleConfig;
+
+
+    /**
+     * 有效活动额外激励规则
+     */
+    private List<ActivityAdditionalRuleDO> effectiveAdditionalRuleList;
+
+
+    /**
+     * 计算活动规则下的总激励发放量
+     */
+    public int calculateOverallPointValue() {
+        if (CollectionUtils.isEmpty(effectiveAdditionalRuleList)) {
+            Cat.logEvent("calculate_point_value", "no_additional_rule");
+            return pointValue;
+        }
+
+
+        // 取各condition下最高优先级的活动额外激励规则，累加激励额度
+        List<ActivityAdditionalRuleDO> highPriorityAdditionalRuleList = fetchHighestPriorityAdditionalRuleList();
+        int additionalRulePointValue = highPriorityAdditionalRuleList.stream()
+            .filter(item -> Objects.nonNull(item) && Objects.nonNull(item.getPointValue()))
+            .map(ActivityAdditionalRuleDO::getPointValue)
+            .reduce(Integer::sum)
+            .orElse(0);
+
+
+        return pointValue + additionalRulePointValue;
+    }
+}
+```
+
+
+### 场景2：POI类目圈选条件
+```java
+// 枚举扩展
+public enum PortraitTypeEnum {
+    // ... 原有枚举值
+
+
+    POI_CATEGORY(4, "POI类目");
+
+
+    private final int code;
+    private final String desc;
+
+
+    PortraitTypeEnum(int code, String desc) {
+        this.code = code;
+        this.desc = desc;
+    }
+}
+
+
+// 圈选条件解析
+@Data
+public class PortraitValue {
+    // ... 原有字段
+
+
+    /**
+     * POI类目配置
+     */
+    private PoiCategoryConfig poiCategoryConfig;
+
+
+    @Data
+    public static class PoiCategoryConfig {
+        /**
+         * 类目层级：1-一级类目，2-二级类目
+         */
+        private Integer categoryLevel;
+
+
+        /**
+         * 类目ID集合
+         */
+        private Set<Long> categoryIdSet;
+    }
+}
+
+
+// 类目匹配逻辑
+public class ActivityRuleMatcher {
+
+
+    @Resource
+    private SinaiProxy sinaiProxy;
+
+
+    public boolean matchPoICategory(long mtPoiId, PoiCategoryConfig categoryConfig) {
+        // 查询门店信息
+        SinaiPoiInfo poiInfo = sinaiProxy.getPoiInfo(mtPoiId);
+        if (Objects.isNull(poiInfo)) {
+            log.error("matchPoICategory failed, poiInfo is null, mtPoiId:{}", mtPoiId);
+            return false;
+        }
+
+
+        // 解析类目层级
+        List<Long> categoryHierarchy = parseCategoryHierarchy(poiInfo.getTypeHierarchy());
+        if (CollectionUtils.isEmpty(categoryHierarchy)) {
+            return false;
+        }
+
+
+        // 根据配置的层级获取对应类目ID
+        int targetLevel = categoryConfig.getCategoryLevel();
+        if (targetLevel <= 0 || targetLevel > categoryHierarchy.size()) {
+            return false;
+        }
+
+
+        Long targetCategoryId = categoryHierarchy.get(targetLevel - 1);
+
+
+        // 检查是否在配置的类目集合中
+        return categoryConfig.getCategoryIdSet().contains(targetCategoryId);
+    }
+}
+```
+
+
+### 场景3：激励文案生成
+```java
+// 应用服务
+@Slf4j
+@Service
+public class EncourageApplicationServiceImpl implements EncourageApplicationService {
+
+
+    @Resource
+    private ReviewFactoryService reviewFactoryService;
+
+
+    @Override
+    public List<EncourageTipDTO> batchGetEncourageTipByPosition(PositionEncourageTipRequest request) {
+        // 1. 通过工厂获取Builder
+        BaseEncourageTipBuilder builder = reviewFactoryService.getEncourageTipBuilder(
+            request.getBusiness(),
+            request.getBgCategoryIdList(),
+            request.getSubjectType(),
+            request.getResourcePosition()
+        );
+
+
+        if (Objects.isNull(builder)) {
+            log.error("EncourageApplicationService.batchGetEncourageTipByPosition failed, param:{}",
+                JacksonUtils.obj2json(request));
+            throw new ParamException("paramValidate failed");
+        }
+
+
+        // 2. 构建上下文
+        EncourageTipContext context = EncourageAppConverter.INSTANCE.getContext(request);
+
+
+        // 3. 执行构建
+        return builder.prepareEncourageTip(context);
+    }
+}
+```
+
+
+---
+**规则版本**: v1.0
+**创建时间**: 2026-03-06
+**适用项目**: ugc-promotion-bonus（UGC评价激励系统）
+**更新说明**: 首次创建，基于PR 98、技术方案文档和项目代码分析
+**参考文档**:
+1. PR 98: https://dev.sankuai.com/code/repo-detail/web/ugc-promotion-bonus/pr/98/diff
+2. 技术方案: https://km.sankuai.com/collabpage/2744487895
+3. 项目代码: ugc-promotion-bonus 代码库

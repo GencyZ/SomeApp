@@ -1,0 +1,6 @@
+# 排除超大文件（超过 GitHub 100MB 限制）
+hs-superherogame.*
+JetBrains.Rider-*.exe
+mongodb-compass-*.exe
+Redis-Insight-*.exe
+Fork-*.exe
